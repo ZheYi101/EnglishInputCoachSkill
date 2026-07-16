@@ -178,12 +178,22 @@ def main() -> int:
     if config_path.exists():
         config = json.loads(config_path.read_text(encoding="utf-8-sig"))
         config["schema_version"] = CURRENT_SCHEMA_VERSION
+        interaction_policy = config.setdefault("interaction_policy", {})
+        interaction_policy.setdefault("session_language", config.get("default_feedback_language", "zh-CN"))
+        interaction_policy.setdefault("correct_learner_english", False)
+        interaction_policy.setdefault("correction_style", "brief_pre_answer")
         config["updated_at"] = utc_now_iso()
         dump_json(config_path, config)
 
     if profile_path.exists():
         profile = json.loads(profile_path.read_text(encoding="utf-8-sig"))
         profile["schema_version"] = CURRENT_SCHEMA_VERSION
+        preferences = profile.setdefault("preferences", {})
+        preferences.setdefault("feedback_language", "zh-CN")
+        preferences.setdefault("session_language", preferences.get("feedback_language", "zh-CN"))
+        preferences.setdefault("auto_write", True)
+        preferences.setdefault("correct_learner_english", False)
+        preferences.setdefault("correction_style", "brief_pre_answer")
         profile["updated_at"] = utc_now_iso()
         dump_json(profile_path, profile)
 

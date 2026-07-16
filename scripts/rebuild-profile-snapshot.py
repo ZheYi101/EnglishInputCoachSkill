@@ -127,6 +127,13 @@ def main() -> int:
     connection = sqlite3.connect(db_path)
     connection.row_factory = sqlite3.Row
 
+    preferences = profile.setdefault("preferences", {})
+    preferences.setdefault("feedback_language", "zh-CN")
+    preferences.setdefault("session_language", preferences.get("feedback_language", "zh-CN"))
+    preferences.setdefault("auto_write", True)
+    preferences.setdefault("correct_learner_english", False)
+    preferences.setdefault("correction_style", "brief_pre_answer")
+
     languages = active_languages(connection) or profile.get("active_languages", [])
     profile["active_languages"] = languages
     language_profiles = profile.setdefault("language_profiles", {})

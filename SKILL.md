@@ -7,7 +7,8 @@ description: |
   Best for Chinese-speaking learners who want lessons driven by their real input instead of
   generic textbook content. Supports two explicit tracks in v1: live_chat for conversational
   transcripts and article_reading for continuous written text. Also use when the user wants
-  corrections on their exercise answers from a prior lesson generated from the same input.
+  corrections on their exercise answers from a prior lesson generated from the same input,
+  or asks about unfamiliar words or phrases from the same source material.
 ---
 
 # Input-Driven Language Coach
@@ -33,7 +34,9 @@ Use this table before doing anything substantial.
 | Cleaned material must be cut into teachable units | `references/segmentation-policy.md` |
 | Build a lesson for a transcript, stream, subtitle, or casual spoken excerpt | `references/track-live-chat.md` |
 | Build a lesson for an article, essay, blog post, documentary narration, or continuous written passage | `references/track-article-reading.md` |
+| Explain an unfamiliar word or phrase from the source material | `references/source-term-explanation.md` |
 | The user comes back to study or review from a persistent workspace | `references/review-policy.md` |
+| The user wants a persistent reply-language or correction behavior | `references/interaction-policy.md` |
 | Correct learner answers and update the learning snapshot | `references/profile-schema.md` |
 | Audit whether the lesson structure is grounded in the intended pedagogy | `references/pedagogy.md` |
 | Check whether a generated lesson or correction pass is good enough | `references/validation-rubric.md` |
@@ -45,6 +48,7 @@ Use this skill when:
 - The user provides target-language text from a transcript, subtitle file, or article
 - The user wants to learn from their own input instead of generic material
 - The user wants contextualized vocabulary/chunk practice
+- The user asks what a specific word or chunk means in the source they just studied
 - The user sends answers to exercises and wants correction plus next-step guidance
 
 Do not use this skill for:
@@ -89,6 +93,10 @@ If `learning_root` exists or the user expects long-term storage:
 
 1. Read `references/state-schema.md`.
 2. Read `.language-coach/config.json` and `.language-coach/learner_profile.json`.
+3. If the workspace stores an interaction preference, apply it before answering:
+   - reply language
+   - whether to correct learner English before the main answer
+   - how brief that correction should be
 3. Query the workspace state before teaching:
    - last session
    - overdue review pressure
@@ -96,6 +104,16 @@ If `learning_root` exists or the user expects long-term storage:
    - whether cleaned segments already exist
 4. If review pressure is high, summarize it first using `summary_first` behavior from `references/review-policy.md`.
 5. Do not dump detailed review items by default.
+
+### Cross-cutting interaction policy
+
+If the learner explicitly asks for a persistent interaction rule, such as English-only replies or routine correction of their English:
+
+1. Read `references/interaction-policy.md`.
+2. If `learning_root` is active, write that preference into `.language-coach/config.json` and `.language-coach/learner_profile.json`.
+3. Apply the rule on future coaching turns until the learner changes it.
+4. If the rule says to correct learner English, keep the correction brief and put it before the main answer.
+5. Do not let the correction block the lesson, review, or term explanation.
 
 ### Mode A: Ingest material into workspace
 
@@ -141,7 +159,30 @@ Prefer the bundled subtitle scripts for repeatable `.srt`/`.vtt` cleaning and im
 
 For subtitle-based historical or documentary videos, the source may still belong to `article_reading` if the cleaned material behaves like continuous exposition rather than chat.
 
-### Mode C: Review learner answers from a prior lesson
+### Mode C: Explain an unfamiliar source term or phrase
+
+Use this mode when the learner asks about a word, chunk, or phrase from the source material they watched, read, or just studied.
+
+1. Read `references/source-term-explanation.md`.
+2. Re-anchor the requested item in the exact source sentence or the smallest useful surrounding passage.
+3. If the learner's question is in English and the wording is unnatural, give a short corrected version first when the active interaction policy says to do so.
+4. Explain the item in this order:
+   - corrected learner wording if needed
+   - source line
+   - meaning in this context
+   - plain-English paraphrase of the whole source line
+   - reference resolution or scene explanation
+   - word family or form behavior when useful
+   - common collocations or grammar patterns
+   - learner pitfalls or false-friend risks
+   - 2 to 4 examples, including one source-adjacent example and one general-use example
+5. If several requested items belong to the same source line, explain them together rather than as disconnected dictionary entries.
+6. If `learning_root` is active, write:
+   - a lightweight artifact for the explanation if useful
+   - review items for the explained chunk or term only when it is actually worth revisiting
+   - profile events for stable vocabulary or phrasing gaps when evidence is strong
+
+### Mode D: Review learner answers from a prior lesson
 
 Use this mode when the user replies with answers to `Comprehension Check`, `Error-Prone Rewrite`, or `Contextual Output`.
 
@@ -161,7 +202,7 @@ Use this mode when the user replies with answers to `Comprehension Check`, `Erro
    - profile events
 6. End with an updated `Profile Delta + Review Candidates`.
 
-### Mode D: Review mode
+### Mode E: Review mode
 
 Use this mode when the user comes back to study and the workspace already has history.
 
@@ -171,6 +212,7 @@ Use this mode when the user comes back to study and the workspace already has hi
    - overdue review pressure
    - current priority categories
 3. Start with a summary, not a long item dump.
+4. If the review points back to a specific source or segment, add a short 2 to 4 sentence scene or argument reminder before the prompts.
 4. Let the agent choose whether today should be:
    - short review first
    - new content first
@@ -184,7 +226,9 @@ Use this mode when the user comes back to study and the workspace already has hi
 
 ## Output contract
 
-Always preserve the six-section structure. Use the field expectations from [references/profile-schema.md](references/profile-schema.md).
+For `Mode B` lesson building, always preserve the six-section structure and use the field expectations from [references/profile-schema.md](references/profile-schema.md).
+
+For `Mode C` source-term explanation and `Mode E` review mode, use the mode-specific output shapes from their references instead of forcing a six-section lesson.
 
 ### Scene Capsule
 
@@ -238,10 +282,13 @@ Output only the current learning delta, not a full permanent profile.
 - For transcripts and subtitles, cleaning is mandatory before target extraction and exercise design.
 - Do not infer the track from file extension alone.
 - Documentary, essay-like, or historical narration in subtitle files may still belong to `article_reading`.
+- Do not explain isolated words without re-anchoring them to the source sentence or scene.
 - Do not apply one segmentation strategy to all material types.
 - Do not fragment a livestream or article until the original scene or argument becomes unusable.
 - In persistent mode, do not bypass workspace state reads and writes.
+- When a persistent interaction rule exists, apply it consistently until the learner changes it.
 - In review mode, do not dump all overdue items by default; summarize first and let the agent choose the agenda.
+- In review mode, do not jump straight into prompts after a long gap without a short context reminder.
 - Do not claim the method is scientifically proven to be optimal.
 - Use research only to justify the structure, not to overstate certainty.
 - Do not drift into generic textbook instruction. Stay grounded in the provided input.

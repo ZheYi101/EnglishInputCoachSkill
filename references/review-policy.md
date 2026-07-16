@@ -37,6 +37,12 @@ At session start, summarize:
 - which categories have accumulated the most review pressure
 - what the recommended agenda is for today
 
+If the review points back to a specific source, segment, or previously taught scene, add a short scene or argument reminder before the review prompts:
+
+- 2 to 4 sentences
+- enough to recover who is speaking, what is happening, or what the passage is arguing
+- short enough that it does not become a full reteach
+
 Do not list dozens of items unless the user explicitly asks for details.
 
 ## Agenda selection

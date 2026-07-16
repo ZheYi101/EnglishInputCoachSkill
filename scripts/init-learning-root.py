@@ -190,6 +190,11 @@ def main() -> int:
         "default_language": args.default_language,
         "default_feedback_language": args.feedback_language,
         "auto_write": True,
+        "interaction_policy": {
+            "session_language": args.feedback_language,
+            "correct_learner_english": False,
+            "correction_style": "brief_pre_answer",
+        },
         "review_policy": {
             "mode": "summary_first",
             "max_focus_groups": 3,
@@ -210,6 +215,9 @@ def main() -> int:
         "preferences": {
             "feedback_language": args.feedback_language,
             "auto_write": True,
+            "session_language": args.feedback_language,
+            "correct_learner_english": False,
+            "correction_style": "brief_pre_answer",
         },
         "language_profiles": {
             args.default_language: {

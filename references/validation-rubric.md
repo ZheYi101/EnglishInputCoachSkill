@@ -1,6 +1,6 @@
 # Validation Rubric
 
-Use this rubric when checking whether a generated lesson or correction pass is good enough.
+Use this rubric when checking whether a generated lesson, review opening, source-term explanation, or correction pass is good enough.
 
 ## 1. Contract check
 
@@ -49,23 +49,27 @@ Fail if:
 - `Error-Prone Rewrite` targets predictable learner errors
 - `Contextual Output` keeps the learner inside the source scene or argument
 - Review mode starts with an agenda summary rather than a raw dump of all overdue items
+- Review mode adds a short context reminder when the user is returning to a specific scene after a gap
 
 Fail if:
 
 - the exercises are generic translation drills
 - the output task can be completed without using the targets
 - the review entry overwhelms the user with low-level item lists
+- the review jumps into prompts with no scene reminder even though the items are source-bound
 
 ## 5. Feedback quality
 
 - Corrections explain what changed and why
 - Pattern-level errors are surfaced
 - `Profile Delta` is concrete and non-judgmental
+- Source-term explanation stays anchored to the source sentence rather than drifting into dictionary glosses
 
 Fail if:
 
 - feedback is only praise or only blunt correction
 - profile notes are vague, inflated, or personality-based
+- a vocabulary answer ignores the actual source line or the learner's misuse risk
 
 ## 6. Shareability check
 

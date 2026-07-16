@@ -58,6 +58,11 @@ Suggested shape:
   "default_language": "en",
   "default_feedback_language": "zh-CN",
   "auto_write": true,
+  "interaction_policy": {
+    "session_language": "zh-CN",
+    "correct_learner_english": false,
+    "correction_style": "brief_pre_answer"
+  },
   "review_policy": {
     "mode": "summary_first",
     "max_focus_groups": 3,
@@ -90,7 +95,10 @@ Suggested shape:
   "active_languages": ["en"],
   "preferences": {
     "feedback_language": "zh-CN",
-    "auto_write": true
+    "session_language": "zh-CN",
+    "auto_write": true,
+    "correct_learner_english": false,
+    "correction_style": "brief_pre_answer"
   },
   "language_profiles": {
     "en": {
@@ -287,9 +295,10 @@ When `learning_root` exists, the agent should:
 
 1. read `config.json`
 2. read `learner_profile.json`
-3. query `sessions` for last activity
-4. query `review_items` for overdue pressure
-5. decide whether to:
+3. apply any stored `interaction_policy` or learner communication preferences
+4. query `sessions` for last activity
+5. query `review_items` for overdue pressure
+6. decide whether to:
    - review first
    - continue a prepared segment
    - ingest new material

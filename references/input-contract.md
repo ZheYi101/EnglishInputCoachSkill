@@ -27,6 +27,8 @@ This skill starts after the learner already has target-language text.
   - Local `.srt` or `.vtt` file path when the task is to ingest or clean before teaching
 - `source_manifest`
   - A manifest file listing ordered local subtitle paths for batch import
+- `requested_terms`
+  - Optional list of words or phrases when the learner wants source-grounded vocabulary explanation instead of a full lesson
 
 ## v1 rules
 
@@ -90,3 +92,15 @@ When the learner answers exercises, they do not need to resend a full JSON objec
 - which answers belong to `Comprehension Check`, `Error-Prone Rewrite`, or `Contextual Output`
 
 If prior context is missing, ask for the original lesson or restate the targets before correcting.
+
+## Source-term explanation shape
+
+When the learner asks about a word or chunk from the source, they do not need to resend a full JSON object either. They only need enough context for the assistant to identify:
+
+- the requested word, chunk, or phrase
+- the source sentence or lesson segment it came from
+- whether they want a quick explanation or a deeper usage breakdown
+
+If the source sentence is missing, ask for it or recover it from prior lesson context before explaining.
+
+If `learning_root` is active and the learner asks for a persistent reply-language or correction rule, read and update the persistent workspace state before continuing.
